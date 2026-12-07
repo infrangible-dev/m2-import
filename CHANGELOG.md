@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0
+
+### Added
+
+- `Helper\Data::addAttributeTableData()` adds the updates of an attribute value to the rows of the tables that
+  `Infrangible\Core\Helper\Database::saveUpdateTableData()` saves, for Import Entity and the helpers of the imports
+  of entities.
+
 ## 2.0.1
 
 ### Changed

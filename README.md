@@ -35,7 +35,8 @@ The helper `Helper\Data` validates attribute values for the type of their column
 values of attributes with options as options, if asked, and creates the updates of an attribute value
 (`createAttributeUpdates()`): for product and category attributes the values of the store, of all stores of the
 website or of the admin store, depending on the scope of the attribute; prices are global if the catalog prices are
-global.
+global. `addAttributeTableData()` adds these updates to the rows that `Infrangible\Core\Helper\Database` saves with
+`saveUpdateTableData()`.
 
 The module also adds the column `hash` to the table of the product images (`catalog_product_entity_media_gallery`),
 for routines that recognize unchanged images.

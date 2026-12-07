@@ -39,6 +39,7 @@ use Magento\Framework\Exception\LocalizedException;
 use Magento\ImportExport\Model\Import\AbstractEntity;
 use Magento\Store\Model\Website;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Stringable;
 
 /**
@@ -650,6 +651,79 @@ class Data
         }
 
         return $updates;
+    }
+
+    /**
+     * Adds the updates of the value of the attribute of the entity to the rows of the tables.
+     *
+     * The updates are those of createAttributeUpdates(). The rows are collected in the form that
+     * Infrangible\Core\Helper\Database::saveUpdateTableData() saves.
+     *
+     * @param array $singleAttributeTableData table name => attribute code => rows
+     * @phpstan-param array<string, array<string, list<array<string, mixed>>>> $singleAttributeTableData
+     * @phpstan-param-out array<string, array<string, list<array<string, mixed>>>> $singleAttributeTableData
+     * @param array $eavAttributeTableData table name => rows
+     * @phpstan-param array<string, list<array<string, mixed>>> $eavAttributeTableData
+     * @phpstan-param-out array<string, list<array<string, mixed>>> $eavAttributeTableData
+     * @param string $entityTypeCode
+     * @param string[] $ignoreAttributes
+     * @param array $specialAttributes types of attributes of the entity table by attribute code
+     * @phpstan-param array<string, string> $specialAttributes
+     * @param array $defaultAdminEavAttributeValues
+     * @phpstan-param array<string, mixed> $defaultAdminEavAttributeValues
+     * @param int $entityId
+     * @param int $storeId
+     * @param string $attributeCode
+     * @param mixed $attributeValue
+     * @param bool $addStoreValue
+     * @param bool $addAdminValue
+     * @param bool $addEmptyAdminValue
+     *
+     * @return void
+     * @throws Exception
+     */
+    public function addAttributeTableData(
+        array &$singleAttributeTableData,
+        array &$eavAttributeTableData,
+        string $entityTypeCode,
+        array $ignoreAttributes,
+        array $specialAttributes,
+        array $defaultAdminEavAttributeValues,
+        int $entityId,
+        int $storeId,
+        string $attributeCode,
+        mixed $attributeValue,
+        bool $addStoreValue,
+        bool $addAdminValue,
+        bool $addEmptyAdminValue
+    ): void {
+        $updates = $this->createAttributeUpdates(
+            $entityTypeCode,
+            $ignoreAttributes,
+            $specialAttributes,
+            $defaultAdminEavAttributeValues,
+            $entityId,
+            $storeId,
+            $attributeCode,
+            $attributeValue,
+            $addStoreValue,
+            $addAdminValue,
+            $addEmptyAdminValue
+        );
+
+        foreach ($updates as $update) {
+            $table = $update['table'];
+
+            if ($table === null) {
+                throw new RuntimeException(sprintf('Found no table for the values of attribute: %s', $attributeCode));
+            }
+
+            if ($update['type'] === 'single') {
+                $singleAttributeTableData[$table][$attributeCode][] = $update['data'];
+            } else {
+                $eavAttributeTableData[$table][] = $update['data'];
+            }
+        }
     }
 
     /**

@@ -414,6 +414,64 @@ class DataTest extends TestCase
         );
     }
 
+    /**
+     * @throws Exception
+     */
+    public function testAddsUpdatesToTableData(): void
+    {
+        $this->attributeTypes = ['name' => 'varchar'];
+        $this->scopes = ['name' => ScopedAttributeInterface::SCOPE_STORE];
+
+        $helper = $this->createHelper();
+        $singleAttributeTableData = [];
+        $eavAttributeTableData = [];
+
+        $helper->addAttributeTableData(
+            $singleAttributeTableData,
+            $eavAttributeTableData,
+            'catalog_product',
+            [],
+            ['position' => 'int'],
+            [],
+            10,
+            1,
+            'position',
+            '5',
+            true,
+            false,
+            false
+        );
+        $helper->addAttributeTableData(
+            $singleAttributeTableData,
+            $eavAttributeTableData,
+            'catalog_product',
+            [],
+            [],
+            [],
+            10,
+            1,
+            'name',
+            'Bag',
+            true,
+            true,
+            false
+        );
+
+        $this->assertSame(
+            ['catalog_product_entity' => ['position' => [['entity_id' => 10, 'position' => 5]]]],
+            $singleAttributeTableData
+        );
+        $this->assertSame(
+            [
+                'catalog_product_entity_varchar' => [
+                    ['entity_id' => 10, 'attribute_id' => 7, 'store_id' => 1, 'value' => 'Bag'],
+                    ['entity_id' => 10, 'attribute_id' => 7, 'store_id' => 0, 'value' => 'Bag']
+                ]
+            ],
+            $eavAttributeTableData
+        );
+    }
+
     public function testPrepareSpecialAttributeValueForSave(): void
     {
         $helper = $this->createHelper();
