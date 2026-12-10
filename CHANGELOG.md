@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.1
+
+### Added
+
+- `Traits\Fixture` reads the elements of an import from a JSON file with a list of objects (fixture) and records why
+  elements were invalid, for the fixture imports of the import modules (before in Import Customer).
+- `Traits\TransformElements` implements `transformData()` with one transformed element per source element
+  (`transformElement()`), for Import Entity and Import Catalog Rule (before in Import Entity).
+
 ## 2.1.0
 
 ### Added

@@ -19,6 +19,10 @@ Invalid elements are marked with a reason and a severity (`addSourceInvalidEleme
 `addTransformedInvalidElementReason()`) and skipped; the routine shows them (`displaySourceInvalidElement()`,
 `displayTransformedInvalidElement()`).
 
+The trait `Traits\TransformElements` implements `transformData()` for routines that transform every source element
+into one element: it calls `transformElement()` for each and marks a source element invalid with the message of the
+exception that `transformElement()` throws.
+
 ## Caches
 
 With `setUseSourceDataCache()` and `setUseTransformedDataCache()` the hashes of the elements are stored in the tables
@@ -28,6 +32,15 @@ not expired are skipped. Entries expire after a year, or at the date or after th
 `setSourceCacheExpiry()` and `setTransformedCacheExpiry()`. A source element is cached only when all elements
 transformed from it (`addSourceTransformedRelation()`) were imported or cached. In test mode (`setTest()`), no hashes
 are saved and no attribute options are created.
+
+## Fixture imports
+
+The trait `Traits\Fixture` reads the elements of an import from a JSON file with a list of objects
+(`setFixtureFile()`), for imports of test data and examples. It implements reading, validating and transforming the
+elements as they are, keys of the caches from all values of an element and the display of invalid elements, whose
+reasons `getInvalidElementReasons()` returns. The class needs the properties `$file` (Magento's file driver
+`Magento\Framework\Filesystem\Driver\File`) and `$json` (Magento's serializer
+`Magento\Framework\Serialize\Serializer\Json`).
 
 ## Attribute values
 
